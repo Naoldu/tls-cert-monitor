@@ -4,7 +4,13 @@
 An expired TLS certificate doesn't stop the server. It stops the clients from trusting it, so payments fail before they reach the system.
 I built this lab to practise detecting that early, confirming the root cause, fixing it and communicating it like a real incident.
 
-![Dashboard](docs/dashboard.png)
+**The outage:** the server is UP, but customers cannot connect.
+
+![Dashboard during the outage](docs/dashboard.png)
+
+**The early warning:** the 3-day alert fired before customers were affected.
+
+![Prometheus alert firing](docs/alerts.png)
 
 ## What it does
 - **Three pretend payment services** (pay-api, auth-api, merchant-portal) served by nginx over HTTPS, each with its own certificate.
