@@ -1,0 +1,19 @@
+modules:
+  # Like a customer: full HTTPS request, certificate must be valid and trusted.
+  tls_strict:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      fail_if_not_ssl: true
+      tls_config:
+        ca_file: /certs/ca.crt
+
+  # Like an engineer: connect even if the certificate is bad, just to read its expiry date.
+  tls_expiry:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      tls: true
+      tls_config:
+        insecure_skip_verify: true

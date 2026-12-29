@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  # Customer view: can a client connect with a trusted, valid certificate?
+  - job_name: tls_strict
+    metrics_path: /probe
+    params:
+      module: [tls_strict]
+    static_configs:
+      - targets: ["https://nginx:8443"]
+        labels: { endpoint: pay-api }
+      - targets: ["https://nginx:8444"]
+        labels: { endpoint: auth-api }
+      - targets: ["https://nginx:8445"]
+        labels: { endpoint: merchant-portal }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # Engineer view: is the server reachable, and when does its certificate expire?
+  - job_name: tls_expiry
+    metrics_path: /probe
+    params:
+      module: [tls_expiry]
+    static_configs:
+      - targets: ["nginx:8443"]
+        labels: { endpoint: pay-api }
+      - targets: ["nginx:8444"]
+        labels: { endpoint: auth-api }
+      - targets: ["nginx:8445"]
+        labels: { endpoint: merchant-portal }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
